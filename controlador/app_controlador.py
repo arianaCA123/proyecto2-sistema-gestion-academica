@@ -159,6 +159,9 @@ class AppControlador:
             # Actualiza la tabla con los datos modificados.
             self.actualizar_tabla_curso()
 
+            # Actualiza la tabla de calificaciones (muestra el nombre del curso).
+            self.actualizar_tabla_calificacion()
+
             # Limpia los campos.
             self.limpiar_campos_curso()
 
@@ -205,6 +208,9 @@ class AppControlador:
 
             # Actualiza los cursos disponibles en el ComboBox de calificaciones.
             self.actualizar_combos_calificacion()
+
+            # Actualiza la tabla de calificaciones (ya no deben aparecer las notas del curso).
+            self.actualizar_tabla_calificacion()
 
             # Limpia los campos.
             self.limpiar_campos_curso()
@@ -269,7 +275,12 @@ class AppControlador:
             mes = int(partes[1])
             anio = int(partes[2])
 
-            date(anio, mes, dia)
+            # date() da error si la fecha no existe (por ejemplo 31/02/2005)
+            fecha_nacimiento = date(anio, mes, dia)
+
+            # La fecha de nacimiento no puede ser una fecha futura
+            if fecha_nacimiento > date.today():
+                return False
 
             return True
 
@@ -289,7 +300,7 @@ class AppControlador:
             return
 
         if self.validar_fecha(edad) == False:
-            self.__vista_estudiante.mostrar_error("La fecha de nacimiento debe tener el formato dd/mm/aaaa.")
+            self.__vista_estudiante.mostrar_error("La fecha de nacimiento debe tener el formato dd/mm/aaaa y no puede ser futura.")
             return
 
         # El Modelo es quien crea el objeto Estudiante y lo guarda en la lista
@@ -333,7 +344,7 @@ class AppControlador:
             return
 
         if self.validar_fecha(edad) == False:
-            self.__vista_estudiante.mostrar_error("La fecha de nacimiento debe tener el formato dd/mm/aaaa.")
+            self.__vista_estudiante.mostrar_error("La fecha de nacimiento debe tener el formato dd/mm/aaaa y no puede ser futura.")
             return
 
         estudiante = self.__registro_estudiante.modificar_estudiante(carnet, nombre, edad, carrera, correo)
@@ -344,6 +355,9 @@ class AppControlador:
             self.__vista_estudiante.mostrar_mensaje("Estudiante modificado correctamente.")
             self.__vista_estudiante.limpiar_campos()
             self.__vista_estudiante.mostrar_tabla(self.__registro_estudiante.obtener_lista())
+
+            # Actualiza la tabla de calificaciones (muestra el nombre del estudiante).
+            self.actualizar_tabla_calificacion()
 
     
     
@@ -382,6 +396,9 @@ class AppControlador:
 
             # Actualiza los carnés disponibles en el ComboBox de calificaciones.
             self.actualizar_combos_calificacion()
+
+            # Actualiza la tabla de calificaciones (ya no deben aparecer sus notas).
+            self.actualizar_tabla_calificacion()
     
     
 
@@ -466,21 +483,36 @@ class AppControlador:
         self.__vista_calificacion.cargar_cursos(codigos)
 
     # Vuelve a llenar la tabla. La calificación solo guarda el carnet y el código,
-    # por eso se arman dos diccionarios para mostrar también el nombre del estudiante y del curso.
+    # por eso se busca cada estudiante y cada curso en su registro para mostrar también los nombres.
     def actualizar_tabla_calificacion(self):
-        nombres_estudiantes = {}
-        for estudiante in self.__registro_estudiante.obtener_lista():
-            nombres_estudiantes[estudiante.get_carnet()] = estudiante.get_nombre()
 
-        nombres_cursos = {}
-        for curso in self.__registro_curso.listar_cursos():
-            nombres_cursos[curso.get_codigo()] = curso.get_nombre()
+        # Evita actualizar la tabla si la ventana de calificaciones está cerrada.
+        if self.__vista_calificacion is None:
+            return
 
-        self.__vista_calificacion.mostrar_tabla(
-            self.__registro_calificacion.obtener_lista(),
-            nombres_estudiantes,
-            nombres_cursos
-        )
+        # Lista con una fila por calificación: (carné, nombre, curso, nota, período)
+        filas = []
+
+        for calificacion in self.__registro_calificacion.obtener_lista():
+
+            # Busca el estudiante y el curso de esta calificación (devuelven None si no existen)
+            estudiante = self.__registro_estudiante.buscar_por_carnet(calificacion.get_carnet_estudiante())
+            curso = self.__registro_curso.buscar_por_codigo(calificacion.get_codigo_curso())
+
+            nombre_estudiante = ""
+            if estudiante != None:
+                nombre_estudiante = estudiante.get_nombre()
+
+            nombre_curso = calificacion.get_codigo_curso()
+            if curso != None:
+                nombre_curso = curso.get_nombre()
+
+            periodo = calificacion.get_ciclo() + "-" + calificacion.get_annio()
+
+            filas.append((calificacion.get_carnet_estudiante(), nombre_estudiante,
+                          nombre_curso, calificacion.get_nota(), periodo))
+
+        self.__vista_calificacion.mostrar_tabla(filas)
 
     # Revisa que la nota sea un número entre 0 y 100. Devuelve True si está bien y False si está mal.
     def validar_nota(self, nota):

@@ -10,6 +10,10 @@ class EstudianteVista:
         self.__ventana.title("Gestión de estudiantes")
         self.__ventana.resizable(False, False)
 
+        # grab_set: mientras esta ventana esté abierta no se puede usar la principal.
+        # Así no se abren dos ventanas iguales al mismo tiempo.
+        self.__ventana.grab_set()
+
         tk.Label(self.__ventana, text="Registro de estudiantes", font=("Arial", 15, "bold")).grid(
             row=0, column=0, columnspan=2, pady=(15, 10)
         )
@@ -35,7 +39,8 @@ class EstudianteVista:
             self.__ventana,
             width=32,
             values=["Informática Empresarial", "Administración de Empresas",
-                    "Contaduría Pública", "Turismo Ecológico", "Inglés"]
+                    "Contaduría Pública", "Turismo Ecológico", "Inglés"],
+            state="readonly"        # solo se puede elegir de la lista, no escribir
         )
         self.__combo_carrera.grid(row=4, column=1, sticky="w")
 
@@ -138,14 +143,14 @@ class EstudianteVista:
     # ---------- Mensajes ----------
 
     def mostrar_mensaje(self, mensaje):
-        messagebox.showinfo("Información", mensaje)
+        messagebox.showinfo("Información", mensaje, parent=self.__ventana)
 
     def mostrar_error(self, mensaje):
-        messagebox.showerror("Error", mensaje)
+        messagebox.showerror("Error", mensaje, parent=self.__ventana)
 
     # askyesno devuelve True si el usuario presiona "Sí"
     def confirmar_eliminacion(self):
-        return messagebox.askyesno("Confirmación", "¿Desea eliminar este estudiante y todas sus calificaciones?")
+        return messagebox.askyesno("Confirmación", "¿Desea eliminar este estudiante y todas sus calificaciones?", parent=self.__ventana)
 
     # Cierra la ventana
     def salir(self):

@@ -9,6 +9,10 @@ class ReportesVista:
         self.__ventana.title("Reportes")
         self.__ventana.resizable(False, False)
 
+        # grab_set: mientras esta ventana esté abierta no se puede usar la principal.
+        # Así no se abren dos ventanas iguales al mismo tiempo.
+        self.__ventana.grab_set()
+
         tk.Label(self.__ventana, text="Reportes", font=("Arial", 15, "bold")).grid(
             row=0, column=0, columnspan=2, pady=(15, 10)
         )

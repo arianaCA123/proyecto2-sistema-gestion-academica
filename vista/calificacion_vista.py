@@ -5,8 +5,12 @@ from tkinter import ttk, messagebox     # ttk tiene el Combobox y el Treeview
 class CalificacionVista:
     def __init__(self, ventana_padre):
         self.__ventana = tk.Toplevel(ventana_padre)
-        self.__ventana.title("Géstion de calificaciones")
+        self.__ventana.title("Gestión de calificaciones")
         self.__ventana.resizable(False, False)
+
+        # grab_set: mientras esta ventana esté abierta no se puede usar la principal.
+        # Así no se abren dos ventanas iguales al mismo tiempo.
+        self.__ventana.grab_set()
 
         tk.Label(self.__ventana, text="Registro de calificaciones", font=("Arial", 15, "bold")).grid(
             row=0, column=0, columnspan=2, pady=(15, 10)
@@ -110,18 +114,16 @@ class CalificacionVista:
         self.__combo_ciclo.set(calificacion.get_ciclo())
         self.__entrada_annio.insert(0, calificacion.get_annio())
 
-    # Recibe dos diccionarios ({carnet: nombre} y {codigo: nombre}) porque la calificación
-    # solo guarda el carnet y el código, y la tabla muestra también los nombres.
-    def mostrar_tabla(self, calificaciones, nombres_estudiantes, nombres_cursos):
+    # Recibe la lista de filas que arma el controlador.
+    # Cada fila trae: (carné, nombre del estudiante, curso, nota, período)
+    def mostrar_tabla(self, filas):
+        # Borra las filas anteriores de la tabla
         for fila in self.__tabla.get_children():
             self.__tabla.delete(fila)
 
-        for calificacion in calificaciones:
-            carnet = calificacion.get_carnet_estudiante()
-            codigo = calificacion.get_codigo_curso()
-            self.__tabla.insert("", tk.END, values=(carnet, nombres_estudiantes.get(carnet, ""),
-                                                    nombres_cursos.get(codigo, codigo), calificacion.get_nota(),
-                                                    str(calificacion.get_ciclo()) + "-" + str(calificacion.get_annio())))
+        # Agrega una fila por cada calificación
+        for fila in filas:
+            self.__tabla.insert("", tk.END, values=fila)
 
     def limpiar_campos(self):
         self.__combo_carnet.set("")
@@ -132,14 +134,14 @@ class CalificacionVista:
         self.__combo_carnet.focus()
 
     def mostrar_mensaje(self, mensaje):
-        messagebox.showinfo("Información", mensaje)
+        messagebox.showinfo("Información", mensaje, parent=self.__ventana)
 
     def mostrar_error(self, mensaje):
-        messagebox.showerror("Error", mensaje)
+        messagebox.showerror("Error", mensaje, parent=self.__ventana)
 
     # askyesno devuelve True si el usuario presiona "Sí"
     def confirmar_eliminacion(self):
-        return messagebox.askyesno("Confirmación", "¿Desea eliminar esta calificación?")
+        return messagebox.askyesno("Confirmación", "¿Desea eliminar esta calificación?", parent=self.__ventana)
 
     def salir(self):
         self.__ventana.destroy()

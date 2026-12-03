@@ -87,14 +87,25 @@ class RegistroEstudiante:
     
     
 
-    # Estudiantes reprobados (nota menor a 70)
+    # Genera el reporte de estudiantes reprobados (nota menor a 70) sin repetir el carné,
+    # mostrando debajo los cursos que cada estudiante reprobó (igual que el de aprobados).
     def reporte_reprobados(self, calificaciones):
         lineas = []
 
-        for calificacion in calificaciones:
-            if calificacion.get_nota() < 70:
-                lineas.append(f"Carné: {calificacion.get_carnet_estudiante()} | "
-                              f"Curso: {calificacion.get_codigo_curso()} | "
-                              f"Nota: {calificacion.get_nota():.2f}")
+        for estudiante in self.__estudiantes:
+
+            encontro_reprobada = False
+
+            for calificacion in calificaciones:
+
+                if (calificacion.get_carnet_estudiante() == estudiante.get_carnet()
+                        and calificacion.get_nota() < 70):
+
+                    if encontro_reprobada == False:
+                        lineas.append(f"Carné: {estudiante.get_carnet()}")
+                        encontro_reprobada = True
+
+                    lineas.append(f"    Curso: {calificacion.get_codigo_curso()} | "
+                                  f"Nota: {calificacion.get_nota():.2f}")
 
         return lineas

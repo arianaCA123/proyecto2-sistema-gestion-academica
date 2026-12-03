@@ -13,6 +13,10 @@ class CursoVista:
         self.__ventana = tk.Toplevel(ventana_padre)
         self.__ventana.title("Gestión de cursos")
         self.__ventana.resizable(False, False)
+
+        # grab_set: mientras esta ventana esté abierta no se puede usar la principal.
+        # Así no se abren dos ventanas iguales al mismo tiempo.
+        self.__ventana.grab_set()
       
 
         # Título de la ventana.
@@ -147,15 +151,15 @@ class CursoVista:
 
     # Muestra un mensaje informativo.
     def mostrar_mensaje(self, mensaje):
-        messagebox.showinfo("Información:", mensaje)
+        messagebox.showinfo("Información:", mensaje, parent=self.__ventana)
 
     # Muestra un mensaje de error.
     def mostrar_error(self, mensaje):
-        messagebox.showerror("Error...", mensaje)
+        messagebox.showerror("Error...", mensaje, parent=self.__ventana)
 
     # Solicita confirmación antes de eliminar un curso si / no.
     def confirmar_eliminacion(self):
-        return messagebox.askyesno("Confirmación","¿Desea eliminar este curso y todas sus calificaciones?")
+        return messagebox.askyesno("Confirmación","¿Desea eliminar este curso y todas sus calificaciones?", parent=self.__ventana)
 
     # Cierra la ventana de cursos.
     def salir(self):
